@@ -63,10 +63,18 @@ func NewHttpService(svc service.Service, eventPublisher events.EventPublisher) *
 func (httpSvc *HttpService) RegisterSharedRoutes(e *echo.Echo) {
 	e.HideBanner = true
 
+	csp := "default-src 'self'; img-src 'self' https://uploads.getalby-assets.com https://getalby.com; connect-src 'self' https://api.getalby.com https://getalby.com https://zapplanner.albylabs.com wss://relay.getalby.com/v1"
+	if lendaSwapUrl := httpSvc.cfg.GetEnv().LendaSwapUrl; lendaSwapUrl != "" {
+		wsUrl := strings.Replace(lendaSwapUrl, "https://", "wss://", 1)
+		wsUrl = strings.Replace(wsUrl, "http://", "ws://", 1)
+		csp += " " + lendaSwapUrl + " " + wsUrl
+	}
+	csp += "; frame-src https://embed.bitrefill.com"
+
 	e.Use(middleware.SecureWithConfig(middleware.SecureConfig{
 		ContentTypeNosniff:    "nosniff",
 		XFrameOptions:         "DENY",
-		ContentSecurityPolicy: "default-src 'self'; img-src 'self' https://uploads.getalby-assets.com https://getalby.com; connect-src 'self' https://api.getalby.com https://getalby.com https://zapplanner.albylabs.com wss://relay.getalby.com/v1 http://localhost:3333 ws://localhost:3333; frame-src https://embed.bitrefill.com",
+		ContentSecurityPolicy: csp,
 		ReferrerPolicy:        "no-referrer",
 	}))
 	e.Use(middleware.RequestLoggerWithConfig(middleware.RequestLoggerConfig{
