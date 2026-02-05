@@ -35,6 +35,7 @@ import { useInfo } from "src/hooks/useInfo";
 import { useSwapInfo } from "src/hooks/useSwaps";
 import { SwapResponse } from "src/types";
 import { request } from "src/utils/request";
+import { LendaSwapForm } from "./LendaSwap";
 
 export default function Swap() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -72,12 +73,18 @@ export default function Swap() {
           <TabsTrigger value="out" className="flex gap-2 items-center w-full">
             Swap Out
           </TabsTrigger>
+          <TabsTrigger value="usd" className="flex gap-2 items-center w-full">
+            Stablecoins
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="in">
           <SwapInForm />
         </TabsContent>
         <TabsContent value="out">
           <SwapOutForm />
+        </TabsContent>
+        <TabsContent value="usd">
+          <LendaSwapForm />
         </TabsContent>
       </Tabs>
     </div>
